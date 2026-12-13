@@ -1,0 +1,16 @@
+library(data.table)
+root <- normalizePath(Sys.getenv("FAERS_STUDY_ROOT"),mustWork=TRUE)
+run <- file.path(root,"follow_up","expanded_maternal_infant")
+# Reuse case allocation, normalized terms and the original interval estimator.
+exprs <- parse(file.path(run,"07_review_analysis.R"),encoding="UTF-8")
+assignment <- function(e,name) is.call(e) && identical(e[[1]],quote(`<-`)) && identical(e[[2]],as.name(name))
+idx <- function(name) which(vapply(exprs,assignment,FALSE,name=name))
+eval(exprs[seq_len(idx("feature_expr")-1L)])
+eval(exprs[idx("rar")]); eval(exprs[idx("calculate")])
+sub <- d[allocated_infant==TRUE & context_unresolved==FALSE]
+res <- calculate(sub,def[outcome_section=="Infant and neonatal"],events,"Infant group excluding indeterminate context")
+stopifnot(res[endpoint=="Premature baby",events_first]==608,res[endpoint=="Premature baby",events_second]==772)
+fwrite(res,file.path(out,"Infant_Context_Verification.csv"))
+print(res)
+print(names(x))
+fwrite(unique(merge(x$demo[,.(caseid,primaryid,quarter)],x$drugs[,.(caseid,drug_seq)],by="caseid")),file.path(run,"review_audit","retained_drug_keys.csv"))

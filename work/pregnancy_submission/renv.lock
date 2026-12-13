@@ -1,0 +1,17 @@
+{
+  "R": {
+    "Version": "4.4.2",
+    "Repositories": [
+      {"Name": "CRAN", "URL": "https://cran.r-project.org"}
+    ]
+  },
+  "Packages": {
+    "data.table": {
+      "Package": "data.table",
+      "Version": "1.18.2.1",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Requirements": ["R", "methods"]
+    }
+  }
+}
